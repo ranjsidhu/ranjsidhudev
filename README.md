@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Contact form email
+
+The contact form sends through AWS SES v2. Set `AWS_REGION`, `AWS_AK`, `AWS_SECRET_ACCESS_KEY`, `SENDER_EMAIL` and `ADMIN_DESTINATION_EMAIL` in `.env`.
+
+The AWS key must belong to a send-only IAM user, never a personal or admin key. Vercel production uses `ranjsidhudev-ses-sender`, and local `.env` uses `ranjsidhudev-ses-sender-dev`. Both have the `ranjsidhudev-ses-send` policy. It allows only `ses:SendEmail` through SES API v2, on the ranjsidhu.dev identity, from `SENDER_EMAIL`, to `ADMIN_DESTINATION_EMAIL`.
+
+If you change `SENDER_EMAIL` or `ADMIN_DESTINATION_EMAIL`, update the policy in IAM too. Otherwise every send fails with `AccessDenied`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
