@@ -18,3 +18,11 @@ updates:
         patterns:
           - "tailwindcss"
           - "@tailwindcss/postcss"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    target-branch: "develop"
+    cooldown:
+      default-days: 7
