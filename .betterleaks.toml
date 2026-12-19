@@ -1,0 +1,25 @@
+# Betterleaks config (secret scanning; run by the pre-commit hook in
+# prek.toml). Uses every default rule, plus narrow exceptions
+# for known non-secrets. Keep them narrow: anything matched here is never
+# reported. For a one-off false positive, add `betterleaks:allow` as a
+# comment on that line instead.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Dummy passwords and local database URLs in tests"
+targetRules = ["generic-password", "generic-credential-uri"]
+paths = ['''(^|/)__tests__/''', '''^jest\.setup\.ts$''']
+
+[[allowlists]]
+description = "The throwaway local/CI Postgres password (prisma/docker-compose.yml, CI service)"
+targetRules = ["generic-password", "generic-credential-uri"]
+regexTarget = "match"
+regexes = ['''(?i)PASSWORD:\s*postgres$''', '''postgresql://prisma:postgres\x40localhost:5432/''']
+# (\x40 is "@", written that way so this file doesn't flag itself as a credential URL)
+
+[[allowlists]]
+description = "UI labels and messages that mention passwords"
+targetRules = ["generic-password"]
+paths = ['''^constants/(forms|messages)\.ts$''', '''^components/ui/Input\.tsx$''']

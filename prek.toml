@@ -1,0 +1,69 @@
+# Git hooks, run by prek (https://prek.j178.dev). prek is a devDependency, so
+# `npm ci` installs it; `npm run hooks:install` installs the hooks into this
+# clone (once). Run every hook by hand: `npx prek run --all-files`.
+#
+# Unstaged changes are stashed while the hooks run, so they check exactly what
+# is being committed. Nothing is staged for you.
+#:schema https://www.schemastore.org/prek.json
+
+default_install_hook_types = ["pre-commit", "commit-msg"]
+default_stages = ["pre-commit"]
+fail_fast = true
+
+# Secret scanning of the staged changes, first so a leaked key never waits on
+# the slow hooks. Pinned to the commit of the v1.10.1 tag (v2 is still a
+# release candidate); `npx prek update --freeze` bumps it. prek fetches
+# its own Go toolchain to build it. Config: .betterleaks.toml.
+# A one-off false positive: add `betterleaks:allow` as a comment on that line.
+[[repos]]
+repo = "https://github.com/betterleaks/betterleaks"
+rev = "39d5bdcf34db54e944facac5cf6e8b03db5e2b99" # frozen: v1.10.1
+hooks = [{ id = "betterleaks" }]
+
+# The project's own tools from node_modules, so versions match package.json
+# and CI.
+[[repos]]
+repo = "local"
+
+# Applies Biome fixes. If it changes a file the commit stops: review the
+# change, `git add` it and commit again.
+[[repos.hooks]]
+id = "format"
+name = "Format (biome check --write)"
+entry = "npm run format"
+language = "system"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "lint"
+name = "Lint (biome check)"
+entry = "npm run lint"
+language = "system"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "tsc"
+name = "Type check (tsc --noEmit)"
+entry = "npm run tsc"
+language = "system"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "test"
+name = "Unit tests (jest)"
+entry = "npm test"
+language = "system"
+pass_filenames = false
+always_run = true
+
+# Conventional Commits with a lower-case subject (commitlint.config.ts).
+# prek passes the commit message file as the argument.
+[[repos.hooks]]
+id = "commitlint"
+name = "Commit message (commitlint)"
+entry = "npx --no-install commitlint --edit"
+language = "system"
+stages = ["commit-msg"]
