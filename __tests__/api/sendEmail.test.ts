@@ -18,6 +18,15 @@ jest.mock("@aws-sdk/client-sesv2", () => ({
   },
 }));
 
+const mockOidcCredentials = jest.fn();
+const mockCredentialsProvider = jest.fn();
+jest.mock("@vercel/oidc-aws-credentials-provider", () => ({
+  awsCredentialsProvider: (init: unknown) => {
+    mockCredentialsProvider(init);
+    return mockOidcCredentials;
+  },
+}));
+
 const mockLogger = { info: jest.fn(), warn: jest.fn(), error: jest.fn() };
 jest.mock("@/lib/logger", () => ({
   __esModule: true,
@@ -28,10 +37,11 @@ jest.mock("@/lib/logger", () => ({
   },
 }));
 
+const TEST_ROLE_ARN = "arn:aws:iam::123456789012:role/test-role";
+
 const ENV_KEYS = [
   "AWS_REGION",
-  "AWS_AK",
-  "AWS_SECRET_ACCESS_KEY",
+  "AWS_ROLE_ARN",
   "SENDER_EMAIL",
   "ADMIN_DESTINATION_EMAIL",
 ] as const;
@@ -48,8 +58,7 @@ const loadSendEmail = () => {
 
 beforeEach(() => {
   process.env.AWS_REGION = "eu-west-2";
-  process.env.AWS_AK = "test-access-key";
-  process.env.AWS_SECRET_ACCESS_KEY = "test-secret-key";
+  process.env.AWS_ROLE_ARN = TEST_ROLE_ARN;
   process.env.SENDER_EMAIL = "site@example.com";
   process.env.ADMIN_DESTINATION_EMAIL = "owner@example.com";
   mockSend.mockResolvedValue({ MessageId: "msg-1" });
@@ -83,15 +92,21 @@ describe("sendEmail", () => {
     });
   });
 
-  it("configures the SES client from the environment", async () => {
+  it("uses Vercel OIDC credentials when a role is set", async () => {
     await loadSendEmail()("visitor@example.com", "Subject", "<p>Hi</p>");
+
+    // No audience: the role's trust policy expects Vercel's default one.
+    expect(mockCredentialsProvider).toHaveBeenCalledWith({
+      roleArn: TEST_ROLE_ARN,
+    });
     expect(mockClientConfig).toHaveBeenCalledWith({
       region: "eu-west-2",
-      credentials: {
-        accessKeyId: "test-access-key",
-        secretAccessKey: "test-secret-key",
-      },
+      credentials: mockOidcCredentials,
     });
+    expect(mockLogger.info).toHaveBeenCalledWith(
+      { credentials: "vercel-oidc" },
+      "SES client initialized",
+    );
   });
 
   it("creates the SES client once and reuses it", async () => {
@@ -102,11 +117,11 @@ describe("sendEmail", () => {
     expect(mockSend).toHaveBeenCalledTimes(2);
   });
 
-  it("uses the default credential chain when no static keys are set", async () => {
-    delete process.env.AWS_AK;
-    delete process.env.AWS_SECRET_ACCESS_KEY;
+  it("uses the default credential chain when no role is set", async () => {
+    delete process.env.AWS_ROLE_ARN;
     await loadSendEmail()("visitor@example.com", "Subject", "<p>Hi</p>");
 
+    expect(mockCredentialsProvider).not.toHaveBeenCalled();
     expect(mockClientConfig).toHaveBeenCalledWith({ region: "eu-west-2" });
     expect(mockLogger.info).toHaveBeenCalledWith(
       { credentials: "default-chain" },
@@ -114,30 +129,6 @@ describe("sendEmail", () => {
     );
     expect(mockSend).toHaveBeenCalledTimes(1);
   });
-
-  it("logs that static keys are in use without logging the keys", async () => {
-    await loadSendEmail()("visitor@example.com", "Subject", "<p>Hi</p>");
-    expect(mockLogger.info).toHaveBeenCalledWith(
-      { credentials: "static" },
-      "SES client initialized",
-    );
-    const logged = JSON.stringify(mockLogger.info.mock.calls);
-    expect(logged).not.toContain("test-access-key");
-    expect(logged).not.toContain("test-secret-key");
-  });
-
-  it.each(["AWS_AK", "AWS_SECRET_ACCESS_KEY"] as const)(
-    "throws when only %s is missing from the key pair",
-    async (key) => {
-      delete process.env[key];
-      await expect(
-        loadSendEmail()("visitor@example.com", "Subject", "<p>Hi</p>"),
-      ).rejects.toThrow(
-        "AWS_AK and AWS_SECRET_ACCESS_KEY must be set together, or both left unset",
-      );
-      expect(mockSend).not.toHaveBeenCalled();
-    },
-  );
 
   it.each(["SENDER_EMAIL", "ADMIN_DESTINATION_EMAIL", "AWS_REGION"] as const)(
     "throws when %s is missing",

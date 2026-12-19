@@ -39,6 +39,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  agentRules: false,
   reactStrictMode: false,
   poweredByHeader: false,
   images: {
