@@ -11,6 +11,10 @@
     "tsc": "tsc --noEmit",
     "test": "jest --coverage"
   },
+  "overrides": {
+    "glob": "14.0.6",
+    "minimatch": "11.0.10"
+  },
   "dependencies": {
     "@aws-sdk/client-sesv2": "3.1185.0",
     "@tailwindcss/postcss": "4.3.5",
