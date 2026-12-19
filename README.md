@@ -22,9 +22,16 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Contact form email
 
-The contact form sends through AWS SES v2. Set `AWS_REGION`, `AWS_AK`, `AWS_SECRET_ACCESS_KEY`, `SENDER_EMAIL` and `ADMIN_DESTINATION_EMAIL` in `.env`.
+The contact form sends through AWS SES v2. Every environment needs `AWS_REGION`, `SENDER_EMAIL` and `ADMIN_DESTINATION_EMAIL`.
 
-The AWS key must belong to a send-only IAM user, never a personal or admin key. Vercel production uses `ranjsidhudev-ses-sender`, and local `.env` uses `ranjsidhudev-ses-sender-dev`. Both have the `ranjsidhudev-ses-send` policy. It allows only `ses:SendEmail` through SES API v2, on the ranjsidhu.dev identity, from `SENDER_EMAIL`, to `ADMIN_DESTINATION_EMAIL`.
+AWS credentials come from [Vercel OIDC](https://vercel.com/docs/oidc/aws), so no AWS keys are stored. Set `AWS_ROLE_ARN` to the role for the environment:
+
+- Vercel production: `ranjsidhudev-oidc-vercel-prod`, set for the Production environment only.
+- Local `.env`: `ranjsidhudev-oidc-vercel-dev`. Sign in with `vercel login` and link the project with `vercel link` first.
+
+Each role only trusts its own environment. Preview deployments have no role, so the contact form can't send email there. Outside Vercel, leave `AWS_ROLE_ARN` unset to use the AWS SDK's default credential chain, such as an ECS task role.
+
+Both roles need the `ranjsidhudev-ses-send` policy. It allows only `ses:SendEmail` through SES API v2, on the ranjsidhu.dev identity, from `SENDER_EMAIL`, to `ADMIN_DESTINATION_EMAIL`.
 
 If you change `SENDER_EMAIL` or `ADMIN_DESTINATION_EMAIL`, update the policy in IAM too. Otherwise every send fails with `AccessDenied`.
 

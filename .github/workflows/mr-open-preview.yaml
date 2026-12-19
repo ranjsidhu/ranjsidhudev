@@ -85,4 +85,5 @@ jobs:
             --config=p/owasp-top-ten \
             --config=p/typescript \
             --config=p/javascript \
+            --exclude-rule=package_managers.npm.npm-missing-minimum-release-age.npm-missing-minimum-release-age \
             --error

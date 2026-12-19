@@ -1,4 +1,5 @@
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
+import { awsCredentialsProvider } from "@vercel/oidc-aws-credentials-provider";
 import logger from "@/lib/logger";
 
 // Lazy initialization of SES client
@@ -6,34 +7,25 @@ let client: SESv2Client | null = null;
 
 const getSESClient = () => {
   if (!client) {
-    const { AWS_REGION, AWS_AK, AWS_SECRET_ACCESS_KEY } = process.env;
+    const { AWS_REGION, AWS_ROLE_ARN } = process.env;
 
     // Validate required environment variables at runtime
     if (!AWS_REGION) {
       throw new Error("AWS_REGION environment variable is required");
     }
-    if (Boolean(AWS_AK) !== Boolean(AWS_SECRET_ACCESS_KEY)) {
-      throw new Error(
-        "AWS_AK and AWS_SECRET_ACCESS_KEY must be set together, or both left unset",
-      );
-    }
 
-    // Static keys where no IAM role is available (e.g. Vercel). Otherwise the
+    // Short-lived role credentials through Vercel OIDC. Without a role, the
     // SDK's default credential chain is used, such as the ECS task role.
-    const useStaticKeys = Boolean(AWS_AK && AWS_SECRET_ACCESS_KEY);
     client = new SESv2Client(
-      useStaticKeys
+      AWS_ROLE_ARN
         ? {
             region: AWS_REGION,
-            credentials: {
-              accessKeyId: AWS_AK as string,
-              secretAccessKey: AWS_SECRET_ACCESS_KEY as string,
-            },
+            credentials: awsCredentialsProvider({ roleArn: AWS_ROLE_ARN }),
           }
         : { region: AWS_REGION },
     );
     logger.info(
-      { credentials: useStaticKeys ? "static" : "default-chain" },
+      { credentials: AWS_ROLE_ARN ? "vercel-oidc" : "default-chain" },
       "SES client initialized",
     );
   }
