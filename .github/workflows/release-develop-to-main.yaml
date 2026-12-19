@@ -11,25 +11,19 @@ permissions:
   contents: write
   pull-requests: write
 
-# Only one release run at a time; queued runs wait rather than cancel.
-concurrency:
-  group: release-develop-to-main
-  cancel-in-progress: false
-
 jobs:
-  # The merge to main (made with RELEASE_PAT) triggers vercel-prod.yaml on
-  # push, which deploys the merged main commit. There is no deploy job here.
   release:
     if: |
       github.event_name != 'pull_request' ||
       (github.event.pull_request.merged == true && github.event.pull_request.user.login == 'dependabot[bot]')
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ secrets.RELEASE_PAT }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    outputs:
+      merged: ${{ steps.wait_merge.outputs.merged }}
+      merge_sha: ${{ steps.wait_merge.outputs.merge_sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.RELEASE_PAT }}
 
       - name: Count open Dependabot PRs
         id: dependabot
@@ -37,40 +31,72 @@ jobs:
           count=$(gh pr list --state open --author "dependabot[bot]" --json number --jq 'length')
           echo "count=$count" >> "$GITHUB_OUTPUT"
 
-      - name: Pin develop head commit
-        id: develop
+      # Every later step works on this one commit, so anything pushed to develop
+      # after the checks can't ride along into main (see --match-head-commit).
+      - name: Pin the develop commit being released
+        id: head
         if: steps.dependabot.outputs.count == '0'
         run: |
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/branches/develop" --jq '.commit.sha')
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/develop" --jq '.sha')
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Unexpected develop SHA: $sha" >&2
+            exit 1
+          fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Check if develop is ahead of main
         id: compare
-        if: steps.dependabot.outputs.count == '0'
+        if: steps.head.outputs.sha != ''
         env:
-          DEVELOP_SHA: ${{ steps.develop.outputs.sha }}
+          HEAD_SHA: ${{ steps.head.outputs.sha }}
         run: |
-          ahead=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$DEVELOP_SHA" --jq '.ahead_by')
+          ahead=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$HEAD_SHA" --jq '.ahead_by')
           echo "ahead=$ahead" >> "$GITHUB_OUTPUT"
 
-      - name: Verify changes are only package files
+      # Only dependency bumps may be released automatically: the changed files
+      # must be package.json/package-lock.json, AND package.json may only differ
+      # in dependencies/devDependencies. Script changes (build, postinstall,
+      # prepare...) run during `vercel build` with production secrets, so they
+      # always need a normal, reviewed release.
+      - name: Verify changes are only dependency updates
         id: package_changes
-        if: steps.dependabot.outputs.count == '0' && steps.compare.outputs.ahead != '0'
+        if: steps.head.outputs.sha != '' && steps.compare.outputs.ahead != '0'
         env:
-          DEVELOP_SHA: ${{ steps.develop.outputs.sha }}
+          HEAD_SHA: ${{ steps.head.outputs.sha }}
         run: |
-          files_json=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$DEVELOP_SHA" --jq '[.files[].filename]')
+          set -euo pipefail
+          files_json=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$HEAD_SHA" --jq '[.files[].filename]')
           file_count=$(echo "$files_json" | jq 'length')
           allowed_only=$(echo "$files_json" | jq -r 'all(.[]; . == "package.json" or . == "package-lock.json")')
-          if [[ "$file_count" -gt 0 && "$allowed_only" == "true" ]]; then
-            echo "allowed=true" >> "$GITHUB_OUTPUT"
-          else
+
+          if [[ "$file_count" -eq 0 || "$allowed_only" != "true" ]]; then
+            echo "Changes include files other than package.json/package-lock.json"
             echo "allowed=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          if echo "$files_json" | jq -e 'index("package.json") != null' > /dev/null; then
+            fetch_pkg() {
+              gh api "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$1" --jq '.content' | base64 -d
+            }
+            main_pkg=$(fetch_pkg main)
+            head_pkg=$(fetch_pkg "$HEAD_SHA")
+            same_outside_deps=$(jq -n \
+              --argjson a "$main_pkg" \
+              --argjson b "$head_pkg" \
+              '($a | del(.dependencies, .devDependencies)) == ($b | del(.dependencies, .devDependencies))')
+            if [[ "$same_outside_deps" != "true" ]]; then
+              echo "package.json changes outside dependencies/devDependencies"
+              echo "allowed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          echo "allowed=true" >> "$GITHUB_OUTPUT"
 
       - name: Find or create release PR
         id: release_pr
-        if: steps.dependabot.outputs.count == '0' && steps.compare.outputs.ahead != '0' && steps.package_changes.outputs.allowed == 'true'
+        if: steps.package_changes.outputs.allowed == 'true'
         run: |
           pr_number=$(gh pr list --state open --base main --head develop --json number --jq '.[0].number')
           if [[ -z "$pr_number" || "$pr_number" == "null" ]]; then
@@ -81,11 +107,44 @@ jobs:
           fi
           echo "number=$pr_number" >> "$GITHUB_OUTPUT"
 
-      - name: Enable auto-merge for the verified commit
+      # Bound to the checked commit: if develop has moved on, GitHub refuses
+      # the merge instead of merging unchecked commits.
+      - name: Enable auto-merge
         if: steps.release_pr.outputs.number != ''
         env:
           PR_NUMBER: ${{ steps.release_pr.outputs.number }}
-          DEVELOP_SHA: ${{ steps.develop.outputs.sha }}
-        # --match-head-commit refuses the merge if develop moved after the
-        # package-only check, so only the verified commit can reach main.
-        run: gh pr merge --auto --merge --match-head-commit "$DEVELOP_SHA" "$PR_NUMBER"
+          HEAD_SHA: ${{ steps.head.outputs.sha }}
+        run: gh pr merge --auto --merge --match-head-commit "$HEAD_SHA" "$PR_NUMBER"
+
+      - name: Wait for PR to merge
+        id: wait_merge
+        if: steps.release_pr.outputs.number != ''
+        env:
+          PR_NUMBER: ${{ steps.release_pr.outputs.number }}
+        run: |
+          for i in $(seq 1 30); do
+            state=$(gh pr view "$PR_NUMBER" --json state --jq '.state')
+            if [[ "$state" == "MERGED" ]]; then
+              merge_sha=$(gh pr view "$PR_NUMBER" --json mergeCommit --jq '.mergeCommit.oid')
+              echo "merged=true" >> "$GITHUB_OUTPUT"
+              echo "merge_sha=$merge_sha" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          # Don't leave auto-merge armed: a later merge would update main with
+          # no deploy, leaving production behind main.
+          gh pr merge --disable-auto "$PR_NUMBER" || true
+          echo "merged=false" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: release
+    if: needs.release.outputs.merged == 'true' && needs.release.outputs.merge_sha != ''
+    uses: ./.github/workflows/prod.yaml
+    with:
+      # Deploy exactly the commit that was merged into main
+      ref: ${{ needs.release.outputs.merge_sha }}
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
