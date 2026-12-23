@@ -1,11 +1,11 @@
 {
-  "name": "Ranj Sidhu - Software Engineer",
+  "name": "Ranj Sidhu - Tech Lead",
   "short_name": "Ranj Sidhu",
-  "description": "Software Engineer specializing in bespoke web solutions and full-stack development",
+  "description": "Tech lead at IBM and full-stack software engineer",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "background_color": "#eef0f3",
+  "theme_color": "#eef0f3",
   "icons": [
     {
       "src": "/logo.png",

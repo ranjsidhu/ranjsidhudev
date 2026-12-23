@@ -1,29 +1,8 @@
-import AnimateOnScroll from "./AnimateOnScroll";
-import ComingSoonPage from "./ComingSoon";
-import { DelayedIframe } from "./DelayedIframe";
-import FeaturedProject from "./FeaturedProject";
-import Footer from "./Footer";
-import HeroScene from "./HeroScene";
-import Layout from "./Layout";
-import Navbar from "./Navbar";
-import Project from "./Project";
-import ProjectDetails from "./ProjectDetails";
-import ProjectRow from "./ProjectRow";
-import Socials from "./Socials";
-import TechTag from "./TechTag";
-
-export {
-  AnimateOnScroll,
-  ComingSoonPage,
-  DelayedIframe,
-  FeaturedProject,
-  Footer,
-  HeroScene,
-  Layout,
-  Navbar,
-  Project,
-  ProjectDetails,
-  ProjectRow,
-  Socials,
-  TechTag,
-};
+export { default as Compare } from "./Compare";
+export { default as Footer } from "./Footer";
+export { default as Header } from "./Header";
+export { default as Hero } from "./Hero";
+export { default as LensBar } from "./LensBar";
+export { default as ProjectDetails } from "./ProjectDetails";
+export { default as Reading } from "./Reading";
+export { default as Socials } from "./Socials";

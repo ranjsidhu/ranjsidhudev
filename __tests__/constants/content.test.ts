@@ -1,4 +1,5 @@
-import { homepageSkills, navLinks, PROJECTS } from "@/constants";
+import { CAREER, IDEAS, navLinks, PROJECTS } from "@/constants";
+import { parseSegments } from "@/lib/reading";
 
 describe("PROJECTS", () => {
   it("has unique slugs", () => {
@@ -16,19 +17,28 @@ describe("PROJECTS", () => {
   });
 });
 
-describe("homepageSkills", () => {
-  it("lists unique, non-empty skills", () => {
-    expect(homepageSkills.length).toBeGreaterThan(0);
-    expect(new Set(homepageSkills).size).toBe(homepageSkills.length);
-    for (const skill of homepageSkills) expect(skill.trim()).not.toBe("");
-  });
-});
-
 describe("navLinks", () => {
   it("starts with the home page and uses unique paths", () => {
     expect(navLinks[0]).toEqual({ href: "/", label: "Home" });
     const hrefs = navLinks.map((l) => l.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
     for (const href of hrefs) expect(href.startsWith("/")).toBe(true);
+  });
+});
+
+describe("CAREER", () => {
+  const ideas = new Set<string>(IDEAS.map(({ id }) => id));
+
+  it.each(CAREER)("$id only uses mark-up the site understands", (entry) => {
+    for (const text of entry.text) {
+      for (const [, tag] of text.matchAll(/\{([a-z]+)\|/g))
+        expect(tag === "redacted" || ideas.has(tag)).toBe(true);
+      const rendered = parseSegments(text).map((segment) => segment.text);
+      expect(rendered.join("")).not.toMatch(/[{}|]/);
+    }
+  });
+
+  it("does not name the client", () => {
+    expect(JSON.stringify(CAREER)).not.toMatch(/\bDWP\b|work and pensions/i);
   });
 });
