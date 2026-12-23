@@ -3,6 +3,7 @@ const navLinks = [
   { href: "/projects", label: "Projects" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/security", label: "Security" },
 ];
 
 export { navLinks };

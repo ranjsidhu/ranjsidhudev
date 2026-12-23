@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function StellarRecruitmentPage() {
   return (
     <ProjectDetails
-      title="Stellar Recruitment"
+      slug="stellar-recruitment"
       tagline="Bespoke recruitment software, crafted for business impact."
       description="A custom recruitment system, designed and developed from the ground up for a client in the recruitment industry. Every feature, workflow, and interface was tailored to their unique business processes and goals."
       benefits={[
@@ -26,7 +26,6 @@ export default function StellarRecruitmentPage() {
         "Scalable foundation for future growth",
       ]}
       work="I worked closely with the client to understand their needs, map out workflows, and deliver a robust, user-friendly solution. The result: a system that fits seamlessly into their business and delivers real value every day."
-      url="https://www.stellar-recruitment.co.uk/"
     />
   );
 }

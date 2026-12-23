@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 export default function TutoringToSuccessPage() {
   return (
     <ProjectDetails
-      title="Tutoring To Success"
-      tagline="Empowering students through personalized education."
+      slug="tutoring-to-success"
+      tagline="Empowering students through personalised education."
       description="A custom website for a local tutoring agency, designed to build trust, showcase success stories, and make it easy for families to connect with qualified tutors."
       benefits={[
         "Professional, trustworthy online presence",
@@ -26,7 +26,6 @@ export default function TutoringToSuccessPage() {
         "Clear presentation of services and expertise",
       ]}
       work="I designed and developed a website that reflects the agency's commitment to quality education, making it easy for families to find the right tutor for their needs."
-      url="https://www.tutoringtosuccess.co.uk/"
     />
   );
 }

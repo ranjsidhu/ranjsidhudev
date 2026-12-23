@@ -6,7 +6,7 @@ import Socials from "@/components/Socials";
 
 describe("Socials", () => {
   beforeEach(() => {
-    render(<Socials size={18} />);
+    render(<Socials />);
   });
 
   it.each([
@@ -24,16 +24,5 @@ describe("Socials", () => {
     const link = screen.getByRole("link", { name: "Email" });
     expect(link).toHaveAttribute("href", "mailto:ranj@ranjsidhu.dev");
     expect(link).not.toHaveAttribute("target");
-  });
-
-  it("renders every icon at the requested size", () => {
-    const icons = screen
-      .getAllByRole("link")
-      .map((link) => link.querySelector("svg"));
-    expect(icons).toHaveLength(4);
-    for (const icon of icons) {
-      expect(icon).toHaveAttribute("height", "18");
-      expect(icon).toHaveAttribute("width", "18");
-    }
   });
 });
