@@ -1,6 +1,7 @@
 const PROJECTS = [
   {
     slug: "stellar-recruitment",
+    door: "3A",
     title: "Stellar Recruitment",
     summary:
       "A fully-fledged recruitment system featuring an admin backend, recruiter backend, user management, and robust data handling. Built for scalability and security, it leverages PostgreSQL for data storage and offers a seamless experience for both recruiters and administrators.",
@@ -24,6 +25,7 @@ const PROJECTS = [
   },
   {
     slug: "tutoring-to-success",
+    door: "3B",
     title: "Tutoring To Success",
     summary:
       "A modern, static website for a local tutoring agency. Designed to advertise services and facilitate contact, it features a clean, approachable interface and is powered by Next.js, Tailwind CSS, and Express for backend needs.",

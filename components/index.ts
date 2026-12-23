@@ -1,29 +1,14 @@
-import AnimateOnScroll from "./AnimateOnScroll";
-import ComingSoonPage from "./ComingSoon";
-import { DelayedIframe } from "./DelayedIframe";
-import FeaturedProject from "./FeaturedProject";
-import Footer from "./Footer";
-import HeroScene from "./HeroScene";
-import Layout from "./Layout";
-import Navbar from "./Navbar";
-import Project from "./Project";
-import ProjectDetails from "./ProjectDetails";
-import ProjectRow from "./ProjectRow";
-import Socials from "./Socials";
-import TechTag from "./TechTag";
-
-export {
-  AnimateOnScroll,
-  ComingSoonPage,
-  DelayedIframe,
-  FeaturedProject,
-  Footer,
-  HeroScene,
-  Layout,
-  Navbar,
-  Project,
-  ProjectDetails,
-  ProjectRow,
-  Socials,
-  TechTag,
-};
+export { default as Chalkboard } from "./Chalkboard";
+export { default as Footer } from "./Footer";
+export { default as HiringDesk } from "./HiringDesk";
+export { default as LiftDoors } from "./LiftDoors";
+export { default as LiftPanel } from "./LiftPanel";
+export { default as LiftShaft } from "./LiftShaft";
+export { default as PaintShelf } from "./PaintShelf";
+export { default as Person } from "./Person";
+export { default as PillarBox } from "./PillarBox";
+export { default as ProjectDetails } from "./ProjectDetails";
+export { default as Roof } from "./Roof";
+export { default as Room } from "./Room";
+export { default as Socials } from "./Socials";
+export { default as VaultDoor } from "./VaultDoor";

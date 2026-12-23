@@ -1,94 +1,47 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Socials } from "@/components";
 import { navLinks } from "@/constants";
+import Socials from "./Socials";
 
+/** Everything below street level. */
 export default function Footer() {
   return (
-    <footer className="relative mt-auto overflow-hidden">
-      <div className="gradient-divider" />
-
-      <div className="bg-[#030014] relative">
-        <div className="absolute top-0 left-1/4 w-125 h-75 bg-violet-600/5 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 right-1/4 w-100 h-50 bg-cyan-500/5 rounded-full blur-[100px] pointer-events-none" />
-
-        <div className="max-w-6xl mx-auto px-6 pt-20 pb-8 relative">
-          {/* CTA strip */}
-          <div className="glass-card rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6 mb-16">
-            <div>
-              <h3 className="text-xl md:text-2xl font-bold text-white mb-1">
-                Ready to start a project?
-              </h3>
-              <p className="text-slate-400 text-sm">
-                Let&apos;s build something great together.
-              </p>
-            </div>
-            <Link
-              href="/contact"
-              className="group shrink-0 px-7 py-3.5 rounded-xl bg-linear-to-r from-violet-600 to-cyan-500 text-white text-sm font-medium hover:shadow-[0_0_30px_rgba(124,58,237,0.3)] hover:scale-105 transition-all duration-300 flex items-center gap-2"
-            >
-              Get in touch
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+    <footer className="ground">
+      <svg
+        className="ground-finds"
+        viewBox="0 0 1440 420"
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+      >
+        <path className="strata" d="M0 150q240-50 520 0t520-10 400 0v280H0Z" />
+        <path className="strata-deep" d="M0 300q300-40 640 0t800-20v140H0Z" />
+        <g fill="#fff3dc">
+          <path d="M1010 352c-14-20 12-32 20-14l72 12c4-20 32-14 24 6 14 14-8 32-20 14l-74-12c-6 18-32 12-22-6Z" />
+          <path d="M250 356q46-44 92 0l-10 26h-72ZM276 360h10v12h-10ZM306 360h10v12h-10Z" />
+        </g>
+        <path
+          className="worm"
+          fill="none"
+          stroke="#f08fae"
+          strokeWidth="12"
+          strokeLinecap="round"
+          d="M690 372q18-28 36 0t36 0 36 0"
+        />
+      </svg>
+      <div className="ground-inner">
+        <p className="ground-note">
+          Got a project in mind? <Link href="/contact">Drop me a line.</Link>
+        </p>
+        <nav className="ground-links" aria-label="Footer">
+          {navLinks.map((link) => (
+            <Link key={link.href} href={link.href}>
+              {link.label}
             </Link>
-          </div>
-
-          {/* Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
-            {/* Brand */}
-            <div className="col-span-2">
-              <span className="text-2xl font-bold gradient-text block mb-3">
-                Ranj Sidhu
-              </span>
-              <p className="text-slate-400 text-sm leading-relaxed max-w-sm mb-5">
-                Full-stack engineer crafting polished, production-ready web
-                experiences. Based in the UK, available worldwide.
-              </p>
-              <div className="flex gap-4">
-                <Socials size={18} />
-              </div>
-            </div>
-
-            {/* Pages */}
-            <div>
-              <span className="text-xs font-semibold text-slate-300 uppercase tracking-[0.2em] block mb-4">
-                Pages
-              </span>
-              <div className="flex flex-col gap-3">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="text-slate-400 text-sm hover:text-violet-300 transition-colors w-fit"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Contact */}
-            <div>
-              <span className="text-xs font-semibold text-slate-300 uppercase tracking-[0.2em] block mb-4">
-                Contact
-              </span>
-              <div className="flex flex-col gap-3">
-                <a
-                  href="mailto:ranj@ranjsidhu.dev"
-                  className="text-slate-400 text-sm hover:text-violet-300 transition-colors"
-                >
-                  ranj@ranjsidhu.dev
-                </a>
-                <span className="text-slate-500 text-sm">Based in the UK</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom */}
-          <div className="gradient-divider mb-6" />
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <span>&copy; {new Date().getFullYear()} Ranj Sidhu</span>
-          </div>
-        </div>
+          ))}
+        </nav>
+        <Socials />
+        <p className="ground-small">
+          &copy; {new Date().getFullYear()} Ranj Sidhu. Made in the UK.
+        </p>
       </div>
     </footer>
   );

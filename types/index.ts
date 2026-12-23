@@ -5,57 +5,14 @@ type ContactDetails = Readonly<{
   message: string;
 }>;
 
-type LayoutProps = Readonly<{
-  children: React.ReactNode;
-}>;
-
-type TechTagProps = Readonly<{
-  name: string;
-}>;
-
-type ProjectProps = Readonly<{
-  slug: string;
-  title: string;
-  summary: string;
-  tech: string[];
-  url: string;
-}>;
-
 type ProjectDetailsProps = Readonly<{
-  title: string;
+  slug: string;
   tagline: string;
   description: string;
   benefits: string[];
   work: string;
-  url: string;
+  /** The illustrated room shown at the top of the page. */
+  children: React.ReactNode;
 }>;
 
-type FeaturedProjectProps = Readonly<{
-  title: string;
-  tagline: string;
-  slug: string;
-  scaledText: string;
-}>;
-
-type SocialProps = Readonly<{
-  size: number;
-}>;
-
-type ProjectRowProps = Readonly<{
-  number: string;
-  title: string;
-  tagline: string;
-  slug: string;
-  tech?: string[];
-}>;
-
-export type {
-  ContactDetails,
-  FeaturedProjectProps,
-  LayoutProps,
-  ProjectDetailsProps,
-  ProjectProps,
-  ProjectRowProps,
-  SocialProps,
-  TechTagProps,
-};
+export type { ContactDetails, ProjectDetailsProps };

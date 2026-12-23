@@ -2,7 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import RootLayout, { metadata } from "@/app/layout";
 
 jest.mock("@/components", () => ({
-  Navbar: () => <nav data-testid="navbar" />,
+  LiftPanel: () => <nav data-testid="panel" />,
+  LiftDoors: () => <div data-testid="doors" />,
   Footer: () => <footer data-testid="footer" />,
 }));
 
@@ -10,6 +11,11 @@ jest.mock("react-hot-toast", () => ({
   Toaster: ({ position }: { position: string }) => (
     <div data-testid="toaster" data-position={position} />
   ),
+}));
+
+jest.mock("next/font/google", () => ({
+  Dela_Gothic_One: () => ({ variable: "font-display" }),
+  Familjen_Grotesk: () => ({ variable: "font-text" }),
 }));
 
 const mockScript = jest.fn();
@@ -29,10 +35,10 @@ const renderLayout = () =>
   );
 
 describe("RootLayout", () => {
-  it("renders the document shell in English with the dark theme", () => {
+  it("renders the document shell in English", () => {
     const html = renderLayout();
-    expect(html).toMatch(/^<html lang="en" class="dark">/);
-    expect(html).toContain('<meta name="theme-color" content="#030014"/>');
+    expect(html).toMatch(/^<html lang="en"/);
+    expect(html).toContain('<meta name="theme-color" content="#ffc72c"/>');
   });
 
   it("links the web manifest and RSS feed", () => {
@@ -43,13 +49,24 @@ describe("RootLayout", () => {
     );
   });
 
-  it("renders the navbar, page content, toaster and footer in order", () => {
+  it("sets the time of day before the page content renders", () => {
+    const html = renderLayout();
+    const boot = html.indexOf("dataset.time");
+    expect(boot).toBeGreaterThan(0);
+    expect(boot).toBeLessThan(html.indexOf("<body"));
+  });
+
+  it("offers a skip link to the main content", () => {
+    expect(renderLayout()).toContain('href="#main">Skip to content</a>');
+  });
+
+  it("renders the panel, page content, footer and toaster in order", () => {
     const html = renderLayout();
     const order = [
-      'data-testid="navbar"',
-      '<main class="pt-16"><p>Page content</p></main>',
-      'data-testid="toaster" data-position="top-right"',
+      'data-testid="panel"',
+      '<main id="main"><p>Page content</p></main>',
       'data-testid="footer"',
+      'data-testid="toaster" data-position="top-center"',
     ].map((fragment) => html.indexOf(fragment));
 
     expect(order.every((i) => i >= 0)).toBe(true);

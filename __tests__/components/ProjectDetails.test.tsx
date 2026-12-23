@@ -1,56 +1,56 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import ProjectDetails from "@/components/ProjectDetails";
+import { PROJECTS } from "@/constants";
 
+const [first, second] = PROJECTS;
 const props = {
-  title: "Stellar Recruitment",
-  tagline: "Recruitment, simplified",
-  description: "A full recruitment system.",
-  benefits: ["Admin dashboards", "Role-based access", "Fast pages"],
-  work: "I designed and built the platform.",
-  url: "https://www.stellar-recruitment.co.uk/",
+  tagline: "A tagline",
+  description: "What was built",
+  benefits: ["Benefit one", "Benefit two"],
+  work: "How it was built",
 };
 
 describe("ProjectDetails", () => {
   beforeEach(() => {
-    render(<ProjectDetails {...props} />);
+    render(
+      <ProjectDetails slug={first.slug} {...props}>
+        <p>The room</p>
+      </ProjectDetails>,
+    );
   });
 
-  it("renders the title, tagline, description and role", () => {
-    expect(screen.getByTestId("project-details-title")).toHaveTextContent(
-      props.title,
-    );
-    expect(screen.getByTestId("project-details-tagline")).toHaveTextContent(
-      props.tagline,
-    );
+  it("shows the project's title, room and case study", () => {
     expect(
-      screen.getByTestId("project-details-delivered-desc"),
-    ).toHaveTextContent(props.description);
-    expect(screen.getByTestId("project-details-role-desc")).toHaveTextContent(
+      screen.getByRole("heading", { level: 1, name: first.title }),
+    ).toBeInTheDocument();
+    for (const text of [
+      props.tagline,
+      props.description,
       props.work,
-    );
+      "The room",
+      ...props.benefits,
+    ])
+      expect(screen.getByText(text)).toBeInTheDocument();
   });
 
   it("opens the live site in a new tab safely", () => {
-    const link = screen.getByTestId("project-details-visit-link");
-    expect(link).toHaveAttribute("href", props.url);
+    const link = screen.getByRole("link", { name: /visit the live site/i });
+    expect(link).toHaveAttribute("href", first.url);
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  it("lists every benefit", () => {
-    const list = screen.getByTestId("project-details-benefits-list");
-    for (const benefit of props.benefits) {
-      expect(within(list).getByText(benefit)).toBeInTheDocument();
-    }
-    expect(list.children).toHaveLength(props.benefits.length);
-  });
-
-  it("links back to all projects", () => {
-    expect(
-      screen.getByRole("link", { name: /back to all projects/i }),
-    ).toHaveAttribute("href", "/projects");
+  it("links to the neighbouring project and back to the corridor", () => {
+    expect(screen.getByRole("link", { name: /next door/i })).toHaveAttribute(
+      "href",
+      `/projects/${second.slug}`,
+    );
+    expect(screen.getByRole("link", { name: /back to/i })).toHaveAttribute(
+      "href",
+      "/projects",
+    );
   });
 });
