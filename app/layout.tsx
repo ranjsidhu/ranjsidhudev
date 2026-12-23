@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Hanken_Grotesk, Roboto_Serif } from "next/font/google";
 import Script from "next/script";
 import { Toaster } from "react-hot-toast";
-import { Footer, Navbar } from "@/components";
+import { Footer, Header } from "@/components";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const serif = Roboto_Serif({
+  variable: "--font-serif",
   subsets: ["latin"],
+  axes: ["wdth"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const sans = Hanken_Grotesk({
+  variable: "--font-sans",
   subsets: ["latin"],
 });
 
@@ -22,14 +23,16 @@ export const metadata: Metadata = {
     template: "%s | Ranj Sidhu",
   },
   description:
-    "Software Engineer specializing in full-stack development, with expertise in modern web technologies and best practices.",
+    "Tech lead at IBM, building AI platforms for the public sector. Full-stack software engineer working in Python, TypeScript, Next.js and Kubernetes.",
   keywords: [
+    "Tech Lead",
     "Software Engineer",
     "Full Stack Developer",
     "Web Development",
     "React",
     "Next.js",
     "TypeScript",
+    "Python",
   ],
   authors: [{ name: "Ranj Sidhu" }],
   creator: "Ranj Sidhu",
@@ -46,9 +49,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Ranj Sidhu | Software Engineer",
+    title: "Ranj Sidhu | Tech Lead",
     description:
-      "Software Engineer specializing in full-stack development, with expertise in modern web technologies and best practices.",
+      "Tech lead at IBM, building AI platforms for the public sector. Full-stack software engineer working in Python, TypeScript, Next.js and Kubernetes.",
     url: "https://ranjsidhu.dev",
     siteName: "Ranj Sidhu",
     images: [
@@ -64,9 +67,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ranj Sidhu | Software Engineer",
+    title: "Ranj Sidhu | Tech Lead",
     description:
-      "Software Engineer specializing in full-stack development, with expertise in modern web technologies and best practices.",
+      "Tech lead at IBM, building AI platforms for the public sector. Full-stack software engineer working in Python, TypeScript, Next.js and Kubernetes.",
     images: ["/og.png"],
     creator: "@ranjsidhu",
   },
@@ -77,9 +80,11 @@ const jsonLd = {
   "@type": "Person",
   name: "Ranj Sidhu",
   url: "https://ranjsidhu.dev",
-  jobTitle: "Software Engineer",
+  jobTitle: "Tech Lead",
+  alumniOf: { "@type": "CollegeOrUniversity", name: "University of Exeter" },
+  worksFor: { "@type": "Organization", name: "IBM" },
   description:
-    "Software Engineer specializing in full-stack development, with expertise in modern web technologies and best practices.",
+    "Tech lead at IBM, building AI platforms for the public sector. Full-stack software engineer working in Python, TypeScript, Next.js and Kubernetes.",
   sameAs: [
     "https://github.com/ranjsidhu",
     "https://linkedin.com/in/ranjsidhu",
@@ -93,7 +98,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <link
@@ -102,18 +107,22 @@ export default function RootLayout({
           title="RSS Feed for Ranj Sidhu"
           href="/feed.xml"
         />
-        <meta name="theme-color" content="#030014" />
+        <meta name="theme-color" content="#eef0f3" />
         <Script id="json-ld" type="application/ld+json">
           {JSON.stringify(jsonLd)}
         </Script>
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#030014] text-slate-200`}
-      >
-        <Navbar />
-        <main className="pt-16">{children}</main>
-        <Toaster position="top-right" />
+      <body>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
         <Footer />
+        <Toaster
+          position="top-center"
+          toastOptions={{ className: "notice", duration: 7000 }}
+        />
       </body>
     </html>
   );

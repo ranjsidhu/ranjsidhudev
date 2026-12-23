@@ -4,11 +4,11 @@ import Contact from "./Contact";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with Ranj Sidhu for bespoke web solutions, software development projects, and collaborations.",
+    "Get in touch with Ranj Sidhu, tech lead at IBM, about roles, projects and collaborations.",
   openGraph: {
     title: "Contact | Ranj Sidhu",
     description:
-      "Connect with me to discuss your next project, whether it's a custom web application, recruitment system, or educational platform.",
+      "Write to Ranj Sidhu about a role, a project or a collaboration.",
   },
 };
 

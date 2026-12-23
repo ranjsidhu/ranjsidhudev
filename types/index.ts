@@ -5,57 +5,36 @@ type ContactDetails = Readonly<{
   message: string;
 }>;
 
-type LayoutProps = Readonly<{
-  children: React.ReactNode;
-}>;
-
-type TechTagProps = Readonly<{
-  name: string;
-}>;
-
-type ProjectProps = Readonly<{
-  slug: string;
-  title: string;
-  summary: string;
-  tech: string[];
-  url: string;
-}>;
-
 type ProjectDetailsProps = Readonly<{
-  title: string;
+  slug: string;
   tagline: string;
   description: string;
   benefits: string[];
   work: string;
-  url: string;
 }>;
 
-type FeaturedProjectProps = Readonly<{
+type Lens = "plain" | "lexical" | "semantic" | "discrepancy";
+
+type IdeaId = "systems" | "people" | "delivery" | "language";
+
+type Idea = Readonly<{ id: IdeaId; label: string }>;
+
+type CareerEntry = Readonly<{
+  id: string;
   title: string;
-  tagline: string;
-  slug: string;
-  scaledText: string;
-}>;
-
-type SocialProps = Readonly<{
-  size: number;
-}>;
-
-type ProjectRowProps = Readonly<{
-  number: string;
-  title: string;
-  tagline: string;
-  slug: string;
-  tech?: string[];
+  dates: string;
+  role: string;
+  text: string[];
+  tech: string[];
+  /** What is different from the chapter before this one. */
+  changes: { from: string; to: string }[];
 }>;
 
 export type {
+  CareerEntry,
   ContactDetails,
-  FeaturedProjectProps,
-  LayoutProps,
+  Idea,
+  IdeaId,
+  Lens,
   ProjectDetailsProps,
-  ProjectProps,
-  ProjectRowProps,
-  SocialProps,
-  TechTagProps,
 };

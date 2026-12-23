@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import RootLayout, { metadata } from "@/app/layout";
 
 jest.mock("@/components", () => ({
-  Navbar: () => <nav data-testid="navbar" />,
+  Header: () => <header data-testid="header" />,
   Footer: () => <footer data-testid="footer" />,
 }));
 
@@ -10,6 +10,11 @@ jest.mock("react-hot-toast", () => ({
   Toaster: ({ position }: { position: string }) => (
     <div data-testid="toaster" data-position={position} />
   ),
+}));
+
+jest.mock("next/font/google", () => ({
+  Roboto_Serif: () => ({ variable: "font-serif" }),
+  Hanken_Grotesk: () => ({ variable: "font-sans" }),
 }));
 
 const mockScript = jest.fn();
@@ -29,10 +34,10 @@ const renderLayout = () =>
   );
 
 describe("RootLayout", () => {
-  it("renders the document shell in English with the dark theme", () => {
+  it("renders the document shell in English", () => {
     const html = renderLayout();
-    expect(html).toMatch(/^<html lang="en" class="dark">/);
-    expect(html).toContain('<meta name="theme-color" content="#030014"/>');
+    expect(html).toMatch(/^<html lang="en"/);
+    expect(html).toContain('<meta name="theme-color" content="#eef0f3"/>');
   });
 
   it("links the web manifest and RSS feed", () => {
@@ -43,13 +48,17 @@ describe("RootLayout", () => {
     );
   });
 
-  it("renders the navbar, page content, toaster and footer in order", () => {
+  it("offers a skip link to the main content", () => {
+    expect(renderLayout()).toContain('href="#main">Skip to content</a>');
+  });
+
+  it("renders the header, page content, footer and toaster in order", () => {
     const html = renderLayout();
     const order = [
-      'data-testid="navbar"',
-      '<main class="pt-16"><p>Page content</p></main>',
-      'data-testid="toaster" data-position="top-right"',
+      'data-testid="header"',
+      '<main id="main"><p>Page content</p></main>',
       'data-testid="footer"',
+      'data-testid="toaster" data-position="top-center"',
     ].map((fragment) => html.indexOf(fragment));
 
     expect(order.every((i) => i >= 0)).toBe(true);
@@ -68,6 +77,8 @@ describe("RootLayout", () => {
       "@type": "Person",
       name: "Ranj Sidhu",
       url: "https://ranjsidhu.dev",
+      jobTitle: "Tech Lead",
+      worksFor: { name: "IBM" },
     });
     expect(data.sameAs).toEqual(
       expect.arrayContaining(["https://github.com/ranjsidhu"]),
