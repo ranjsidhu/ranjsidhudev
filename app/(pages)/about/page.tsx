@@ -16,19 +16,18 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="about">
-      <h1>
-        I&apos;m Ranj, a <del>degree apprentice</del>{" "}
-        <del>junior developer</del> <del>senior software engineer</del>{" "}
-        <ins>tech lead</ins>.
-      </h1>
+      <h1>I&apos;m Ranj, a tech lead at IBM</h1>
       <div className="about-body">
-        <Image
-          src="/colournobg.png"
-          alt="Ranj Sidhu's logo: a handwritten R in a brushed circle"
-          width={280}
-          height={285}
-          priority
-        />
+        <div className="about-logo">
+          {" "}
+          <Image
+            src="/colournobg.png"
+            alt="Ranj Sidhu's logo: a handwritten R in a brushed circle"
+            width={280}
+            height={285}
+            priority
+          />
+        </div>
         <div>
           <p>
             I joined IBM in 2022, straight out of sixth form. Since then
@@ -37,9 +36,10 @@ export default function AboutPage() {
             generative AI for internal use. I&apos;m SC cleared.
           </p>
           <p>
-            Most of that was alongside a degree. In July 2026 I graduated from
-            the University of Exeter with a first class BSc (Hons) in Digital
-            and Technology Solutions, specialising in software engineering.
+            I was a degree apprentice from September 2022 to July 2026, when I
+            graduated from the University of Exeter with a first class BSc
+            (Hons) in Digital and Technology Solutions, specialising in software
+            engineering.
           </p>
           <p>
             I&apos;ve spent most of my time building: interfaces, Python
@@ -62,7 +62,7 @@ export default function AboutPage() {
             nationwide.
           </p>
           <p>
-            <Link href="/#text">Read the full story</Link>, or{" "}
+            <Link href="/">Watch my career</Link>, or{" "}
             <Link href="/contact">write to me</Link>.
           </p>
         </div>

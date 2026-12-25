@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk, Roboto_Serif } from "next/font/google";
+import { Anybody, VT323 } from "next/font/google";
 import Script from "next/script";
 import { Toaster } from "react-hot-toast";
 import { Footer, Header } from "@/components";
 import "./globals.css";
 
-const serif = Roboto_Serif({
-  variable: "--font-serif",
+const display = Anybody({
+  variable: "--font-display",
   subsets: ["latin"],
   axes: ["wdth"],
 });
 
-const sans = Hanken_Grotesk({
-  variable: "--font-sans",
+const text = VT323({
+  variable: "--font-text",
   subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -98,7 +99,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${text.variable}`}>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <link
@@ -107,7 +108,7 @@ export default function RootLayout({
           title="RSS Feed for Ranj Sidhu"
           href="/feed.xml"
         />
-        <meta name="theme-color" content="#eef0f3" />
+        <meta name="theme-color" content="#000000" />
         <Script id="json-ld" type="application/ld+json">
           {JSON.stringify(jsonLd)}
         </Script>

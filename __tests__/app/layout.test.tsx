@@ -13,8 +13,8 @@ jest.mock("react-hot-toast", () => ({
 }));
 
 jest.mock("next/font/google", () => ({
-  Roboto_Serif: () => ({ variable: "font-serif" }),
-  Hanken_Grotesk: () => ({ variable: "font-sans" }),
+  Anybody: () => ({ variable: "font-display" }),
+  VT323: () => ({ variable: "font-text" }),
 }));
 
 const mockScript = jest.fn();
@@ -37,7 +37,7 @@ describe("RootLayout", () => {
   it("renders the document shell in English", () => {
     const html = renderLayout();
     expect(html).toMatch(/^<html lang="en"/);
-    expect(html).toContain('<meta name="theme-color" content="#eef0f3"/>');
+    expect(html).toContain('<meta name="theme-color" content="#000000"/>');
   });
 
   it("links the web manifest and RSS feed", () => {

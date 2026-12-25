@@ -1,22 +1,49 @@
 import Link from "next/link";
-import { Compare, Hero, LensBar, Reading } from "@/components";
-import { PROJECTS } from "@/constants";
+import { Telly } from "@/components";
+import { CAREER, PROJECTS } from "@/constants";
 
 export default function Home() {
   return (
     <>
-      <div className="lens-reach">
-        <Hero />
-        <Reading />
-        <LensBar />
-      </div>
-      <Compare />
-      <section className="aside-work" aria-labelledby="freelance-title">
-        <h2 id="freelance-title">Outside the day job</h2>
+      <Telly />
+      <section className="record" id="record" aria-labelledby="record-title">
+        <h2 id="record-title">Without the goose</h2>
+        <p>The same career, written down. I&apos;m SC cleared, too.</p>
+        {CAREER.map(({ id, title, dates, role, text, tech, later }) => (
+          <article key={id} id={id}>
+            <div>
+              <h3>{title}</h3>
+              <p>{role}</p>
+              <p>{dates}</p>
+            </div>
+            <div>
+              {text.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              {later && (
+                <>
+                  <h4>{later.title}</h4>
+                  <p>{later.dates}</p>
+                  {later.text.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </>
+              )}
+              {tech.length > 0 && (
+                <p>
+                  <strong>Built with</strong> {tech.join(", ")}
+                </p>
+              )}
+            </div>
+          </article>
+        ))}
+      </section>
+      <section className="own-work" aria-labelledby="own-title">
+        <h2 id="own-title">Outside the day job</h2>
         <p>I&apos;ve also designed and built sites for clients of my own.</p>
         <ul>
           {PROJECTS.map(({ slug, title }) => (
-            <li key={slug}>
+            <li key={slug} data-project={slug}>
               <Link href={`/projects/${slug}`}>{title}</Link>
             </li>
           ))}

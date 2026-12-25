@@ -13,12 +13,6 @@ type ProjectDetailsProps = Readonly<{
   work: string;
 }>;
 
-type Lens = "plain" | "lexical" | "semantic" | "discrepancy";
-
-type IdeaId = "systems" | "people" | "delivery" | "language";
-
-type Idea = Readonly<{ id: IdeaId; label: string }>;
-
 type CareerEntry = Readonly<{
   id: string;
   title: string;
@@ -26,15 +20,35 @@ type CareerEntry = Readonly<{
   role: string;
   text: string[];
   tech: string[];
-  /** What is different from the chapter before this one. */
-  changes: { from: string; to: string }[];
+  later?: { title: string; dates: string; text: string[] };
+}>;
+
+type Colour = "red" | "green" | "yellow" | "blue";
+
+type ShowId =
+  | "news"
+  | "shop"
+  | "lighthouse"
+  | "everybody"
+  | "quiz"
+  | "parade"
+  | "choir"
+  | "closedown";
+
+type Show = Readonly<{
+  id: ShowId;
+  name: string;
+  dates: string;
+  text: string;
+  /** The career entry it's about. */
+  job?: string;
 }>;
 
 export type {
   CareerEntry,
+  Colour,
   ContactDetails,
-  Idea,
-  IdeaId,
-  Lens,
   ProjectDetailsProps,
+  Show,
+  ShowId,
 };
