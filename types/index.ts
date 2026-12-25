@@ -13,12 +13,6 @@ type ProjectDetailsProps = Readonly<{
   work: string;
 }>;
 
-type Lens = "plain" | "lexical" | "semantic" | "discrepancy";
-
-type IdeaId = "systems" | "people" | "delivery" | "language";
-
-type Idea = Readonly<{ id: IdeaId; label: string }>;
-
 type CareerEntry = Readonly<{
   id: string;
   title: string;
@@ -26,15 +20,24 @@ type CareerEntry = Readonly<{
   role: string;
   text: string[];
   tech: string[];
-  /** What is different from the chapter before this one. */
-  changes: { from: string; to: string }[];
+  later?: { title: string; dates: string; text: string[] };
 }>;
 
-export type {
-  CareerEntry,
-  ContactDetails,
-  Idea,
-  IdeaId,
-  Lens,
-  ProjectDetailsProps,
-};
+type FoodId = "cv" | "lamp" | "chat" | "degree" | "copy" | "cake";
+
+type Food = Readonly<{
+  id: FoodId;
+  /** What it says on the shelf. */
+  label: string;
+  /** Drawn in a 100 by 100 box: path data and fill. */
+  art: [path: string, fill: string][];
+  title: string;
+  dates: string;
+  text: string;
+  /** What the creature says once it has swallowed. */
+  says: string;
+  /** The button that sets off this food's trick. */
+  action?: string;
+}>;
+
+export type { CareerEntry, ContactDetails, Food, FoodId, ProjectDetailsProps };

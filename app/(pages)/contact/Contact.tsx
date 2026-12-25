@@ -60,23 +60,20 @@ export default function Contact() {
         />
       )}
       <header>
-        <h1>Write to me</h1>
+        <h1>Get in touch</h1>
         <p>
-          Tell me about a role, a project, or something you spotted while
-          reading. You can also email{" "}
+          Tell me about a role, a project, or what I should feed it next. You
+          can also email{" "}
           <a href="mailto:ranj@ranjsidhu.dev">ranj@ranjsidhu.dev</a>.
         </p>
       </header>
       {submitted ? (
-        <div className="letter letter-sent" role="status">
+        <div className="slip slip-sent" role="status">
           <h2>Message sent!</h2>
-          <p>Thanks for writing. I&apos;ll read it closely and reply soon.</p>
+          <p>Thanks for writing. I&apos;ll read it and reply soon.</p>
         </div>
       ) : (
-        <form className="letter" onSubmit={handleSubmit} autoComplete="off">
-          <p className="letter-hello" aria-hidden="true">
-            Dear Ranj,
-          </p>
+        <form className="slip" onSubmit={handleSubmit} autoComplete="off">
           <div className="field">
             <label htmlFor="name">Name</label>
             <input

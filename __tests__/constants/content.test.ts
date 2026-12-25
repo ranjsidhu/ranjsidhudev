@@ -1,5 +1,13 @@
-import { CAREER, IDEAS, navLinks, PROJECTS } from "@/constants";
-import { parseSegments } from "@/lib/reading";
+import {
+  answer,
+  CAREER,
+  FOODS,
+  NOTES,
+  navLinks,
+  PROJECTS,
+  QUESTIONS,
+  SHRUG,
+} from "@/constants";
 
 describe("PROJECTS", () => {
   it("has unique slugs", () => {
@@ -27,18 +35,47 @@ describe("navLinks", () => {
 });
 
 describe("CAREER", () => {
-  const ideas = new Set<string>(IDEAS.map(({ id }) => id));
+  it.each(CAREER)("$id is complete", ({ title, dates, role, text }) => {
+    for (const value of [title, dates, role, ...text])
+      expect(value.trim()).not.toBe("");
+  });
 
-  it.each(CAREER)("$id only uses mark-up the site understands", (entry) => {
-    for (const text of entry.text) {
-      for (const [, tag] of text.matchAll(/\{([a-z]+)\|/g))
-        expect(tag === "redacted" || ideas.has(tag)).toBe(true);
-      const rendered = parseSegments(text).map((segment) => segment.text);
-      expect(rendered.join("")).not.toMatch(/[{}|]/);
-    }
+  it("gives the apprenticeship its full dates", () => {
+    const degree = CAREER.find(({ id }) => id === "degree");
+    expect(degree?.dates).toBe(
+      "Degree apprentice, September 2022 to July 2026",
+    );
   });
 
   it("does not name the client", () => {
     expect(JSON.stringify(CAREER)).not.toMatch(/\bDWP\b|work and pensions/i);
+  });
+});
+
+describe("what the creature says", () => {
+  it("has an answer for every suggested question", () => {
+    for (const question of QUESTIONS) expect(answer(question)).not.toBe(SHRUG);
+  });
+
+  it("admits when it doesn't know", () => {
+    expect(answer("what is the capital of France")).toBe(SHRUG);
+  });
+
+  it("gives nothing away", () => {
+    const everything = [
+      JSON.stringify([FOODS, NOTES]),
+      ...["client", "documents", "who are you for", "where", "secret"].map(
+        answer,
+      ),
+    ].join(" ");
+    expect(everything).not.toMatch(/\bDWP\b|work and pensions/i);
+  });
+
+  it("agrees with the dates in the career history", () => {
+    const dates = CAREER.map((entry) => entry.dates).join(" ");
+    const degree = FOODS.find(({ id }) => id === "degree");
+    expect(degree?.dates).toBe("September 2022 to July 2026");
+    for (const { id, dates: eaten } of FOODS)
+      if (id !== "cake") expect(dates).toContain(eaten);
   });
 });

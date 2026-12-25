@@ -4,8 +4,8 @@
   "description": "Tech lead at IBM and full-stack software engineer",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#eef0f3",
-  "theme_color": "#eef0f3",
+  "background_color": "#2b33ff",
+  "theme_color": "#2b33ff",
   "icons": [
     {
       "src": "/logo.png",
