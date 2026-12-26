@@ -21,9 +21,7 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -60,36 +58,34 @@ export default function Contact() {
         />
       )}
       <header>
-        <h1>Write to me</h1>
+        <h1>Get in touch</h1>
         <p>
-          Tell me about a role, a project, or something you spotted while
-          reading. You can also email{" "}
+          Tell me about a role, a project, or anything you&apos;re cleared to
+          share. You can also email{" "}
           <a href="mailto:ranj@ranjsidhu.dev">ranj@ranjsidhu.dev</a>.
         </p>
       </header>
       {submitted ? (
-        <div className="letter letter-sent" role="status">
+        <div className="sent" role="status">
           <h2>Message sent!</h2>
-          <p>Thanks for writing. I&apos;ll read it closely and reply soon.</p>
+          <p>Thanks for writing. I&apos;ll read it and reply soon.</p>
         </div>
       ) : (
-        <form className="letter" onSubmit={handleSubmit} autoComplete="off">
-          <p className="letter-hello" aria-hidden="true">
-            Dear Ranj,
-          </p>
-          <div className="field">
+        <form className="blanks" onSubmit={handleSubmit} autoComplete="off">
+          <div className="blank">
             <label htmlFor="name">Name</label>
             <input
               id="name"
               name="name"
               maxLength={CONTACT_LIMITS.name}
               type="text"
+              placeholder="Who's asking?"
               required
               value={form.name}
               onChange={handleChange}
             />
           </div>
-          <div className="field">
+          <div className="blank">
             <label htmlFor="email">Email</label>
             <input
               id="email"
@@ -97,47 +93,60 @@ export default function Contact() {
               maxLength={CONTACT_LIMITS.email}
               type="text"
               inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="Where do I reply?"
               required
               value={form.email}
               onChange={handleChange}
             />
           </div>
-          <div className="field field-wide">
-            <label htmlFor="enquiryType">What&apos;s this about?</label>
-            <select
-              id="enquiryType"
-              name="enquiryType"
-              required
-              value={form.enquiryType}
-              onChange={handleChange}
-            >
-              {ENQUIRY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
+          <fieldset className="blank">
+            <legend>About</legend>
+            <div className="choices">
+              {ENQUIRY_OPTIONS.map(({ value, label }) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name="enquiryType"
+                    value={value}
+                    checked={form.enquiryType === value}
+                    onChange={handleChange}
+                  />
+                  <span>{label}</span>
+                </label>
               ))}
-            </select>
-          </div>
-          <div className="field field-wide">
+            </div>
+          </fieldset>
+          <div className="blank">
             <label htmlFor="message">Message</label>
             <textarea
               id="message"
               name="message"
               maxLength={CONTACT_LIMITS.message}
+              placeholder="What do you need?"
               required
-              rows={7}
+              rows={4}
               value={form.message}
               onChange={handleChange}
             />
           </div>
-          <button
-            className="button"
-            type="submit"
-            disabled={isSubmitting}
-            aria-busy={isSubmitting}
-          >
-            {isSubmitting ? "Sending..." : "Send message"}
-          </button>
+          <div className="blanks-end">
+            <button
+              className="button"
+              type="submit"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
+            >
+              {isSubmitting ? "Sending..." : "Send message"}
+            </button>
+            {/* Google allows its floating badge to be hidden if this is shown. */}
+            <p>
+              This form is protected by reCAPTCHA, and the Google{" "}
+              <a href="https://policies.google.com/privacy">Privacy Policy</a>{" "}
+              and <a href="https://policies.google.com/terms">Terms</a> apply.
+            </p>
+          </div>
         </form>
       )}
     </div>

@@ -1,5 +1,11 @@
-import { CAREER, IDEAS, navLinks, PROJECTS } from "@/constants";
-import { parseSegments } from "@/lib/reading";
+import {
+  AGENTS,
+  CAREER,
+  navLinks,
+  OPERATIONS,
+  PROJECTS,
+  REFUSALS,
+} from "@/constants";
 
 describe("PROJECTS", () => {
   it("has unique slugs", () => {
@@ -27,18 +33,34 @@ describe("navLinks", () => {
 });
 
 describe("CAREER", () => {
-  const ideas = new Set<string>(IDEAS.map(({ id }) => id));
+  it.each(CAREER)("$id is complete", ({ title, dates, role, text }) => {
+    for (const value of [title, dates, role, ...text])
+      expect(value.trim()).not.toBe("");
+  });
 
-  it.each(CAREER)("$id only uses mark-up the site understands", (entry) => {
-    for (const text of entry.text) {
-      for (const [, tag] of text.matchAll(/\{([a-z]+)\|/g))
-        expect(tag === "redacted" || ideas.has(tag)).toBe(true);
-      const rendered = parseSegments(text).map((segment) => segment.text);
-      expect(rendered.join("")).not.toMatch(/[{}|]/);
-    }
+  it("gives the apprenticeship its full dates", () => {
+    const degree = CAREER.find(({ id }) => id === "degree");
+    expect(degree?.dates).toBe(
+      "Degree apprentice, September 2022 to July 2026",
+    );
   });
 
   it("does not name the client", () => {
     expect(JSON.stringify(CAREER)).not.toMatch(/\bDWP\b|work and pensions/i);
+  });
+});
+
+describe("OPERATIONS", () => {
+  it("agrees with the dates in the career history", () => {
+    for (const { dates, job } of OPERATIONS) {
+      const entry = CAREER.find(({ id }) => id === job);
+      expect(`${entry?.dates} ${entry?.later?.dates}`).toContain(dates);
+    }
+  });
+
+  it("gives nothing away", () => {
+    expect(JSON.stringify([OPERATIONS, REFUSALS, AGENTS])).not.toMatch(
+      /\bDWP\b|work and pensions/i,
+    );
   });
 });

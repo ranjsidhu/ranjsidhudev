@@ -1,10 +1,14 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Contact from "@/app/(pages)/contact/Contact";
-import { CONTACT_ERROR_MESSAGE, CONTACT_LIMITS } from "@/constants";
+import {
+  CONTACT_ERROR_MESSAGE,
+  CONTACT_LIMITS,
+  ENQUIRY_OPTIONS,
+} from "@/constants";
 
 const mockSubmitContactForm = jest.fn();
 jest.mock("@/app/(pages)/contact/serveractions", () => ({
@@ -104,13 +108,30 @@ describe("Contact form", () => {
     const user = userEvent.setup();
     render(<Contact />);
     await fillForm(user);
-    await user.selectOptions(
-      screen.getByLabelText("What's this about?"),
-      "Hiring Opportunity",
-    );
+    await user.click(screen.getByRole("radio", { name: "Hiring Opportunity" }));
     await submit(user);
 
     expect(mockSubmitContactForm.mock.calls[0][0].enquiryType).toBe("hiring");
+  });
+
+  it("offers every enquiry option as one named group, first one chosen", () => {
+    render(<Contact />);
+    const group = screen.getByRole("group", { name: "About" });
+    const options = within(group).getAllByRole("radio");
+    expect(options).toHaveLength(ENQUIRY_OPTIONS.length);
+    expect(options[0]).toBeChecked();
+  });
+
+  it("credits reCAPTCHA in words, since its badge is hidden", () => {
+    render(<Contact />);
+    expect(screen.getByText(/protected by reCAPTCHA/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Privacy Policy" }),
+    ).toHaveAttribute("href", "https://policies.google.com/privacy");
+    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute(
+      "href",
+      "https://policies.google.com/terms",
+    );
   });
 
   it("blocks an invalid email address before submitting", async () => {
