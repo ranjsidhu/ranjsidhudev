@@ -6,7 +6,7 @@ export default function Footer() {
   return (
     <footer className="footer">
       <Link className="footer-call" href="/contact">
-        Write to me
+        Get in touch
       </Link>
       <div className="footer-links">
         <nav aria-label="Footer">

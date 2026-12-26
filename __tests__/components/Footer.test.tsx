@@ -17,7 +17,7 @@ afterEach(() => {
 
 describe("Footer", () => {
   it("renders the call to action linking to the contact page", () => {
-    expect(screen.getByRole("link", { name: /write to me/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /get in touch/i })).toHaveAttribute(
       "href",
       "/contact",
     );
