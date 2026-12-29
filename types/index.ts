@@ -23,4 +23,18 @@ type CareerEntry = Readonly<{
   later?: { title: string; dates: string; text: string[] };
 }>;
 
-export type { CareerEntry, ContactDetails, ProjectDetailsProps };
+type IbmProject = Readonly<{
+  slug: string;
+  /** The career entry it's about. */
+  job: string;
+  title: string;
+  tagline: string;
+  sections: ReadonlyArray<{
+    title: string;
+    text?: string[];
+    items?: string[];
+    link?: { href: string; label: string };
+  }>;
+}>;
+
+export type { CareerEntry, ContactDetails, IbmProject, ProjectDetailsProps };

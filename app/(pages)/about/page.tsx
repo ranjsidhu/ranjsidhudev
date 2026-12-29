@@ -31,8 +31,12 @@ export default function AboutPage() {
           <p>
             I joined IBM in 2022, straight out of sixth form. Since then
             I&apos;ve worked on multi-million pound public sector projects,
-            including the first successful public sector implementation of
-            generative AI for internal use. I&apos;m SC cleared.
+            including{" "}
+            <Link href="/projects/generative-ai-chatbot">
+              the first successful public sector implementation of generative AI
+              for internal use
+            </Link>
+            . I&apos;m SC cleared.
           </p>
           <p>
             I was a degree apprentice from September 2022 to July 2026, when I
