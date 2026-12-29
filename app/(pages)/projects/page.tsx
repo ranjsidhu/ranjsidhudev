@@ -1,17 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CAREER, PROJECTS } from "@/constants";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/projects",
   title: "Projects",
   description:
-    "Public sector AI platforms at IBM and client websites, built by Ranj Sidhu.",
-  openGraph: {
-    title: "Projects | Ranj Sidhu",
-    description:
-      "Public sector AI platforms at IBM and client websites, built by Ranj Sidhu.",
-  },
-};
+    "AI platforms for the public sector at IBM, and websites for clients, built by software engineer Ranj Sidhu.",
+});
 
 export default function ProjectsPage() {
   return (

@@ -1,15 +1,10 @@
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
+import { pageMetadata } from "@/lib/seo";
+export const metadata = pageMetadata({
+  path: "/security",
   title: "Security Policy",
   description:
     "Security policy and responsible disclosure guidelines for Ranj Sidhu's website and services.",
-  openGraph: {
-    title: "Security Policy | Ranj Sidhu",
-    description:
-      "Learn about our security practices and how to responsibly report security vulnerabilities.",
-  },
-};
+});
 
 const SECTIONS = [
   {

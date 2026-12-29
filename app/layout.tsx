@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
-import Script from "next/script";
 import { Toaster } from "react-hot-toast";
-import { Footer, Header } from "@/components";
+import { Footer, Header, JsonLd } from "@/components";
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/constants";
+import { siteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const display = Archivo({
@@ -18,26 +19,16 @@ const text = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ranjsidhu.dev"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Ranj Sidhu",
+    default: SITE_TITLE,
     template: "%s | Ranj Sidhu",
   },
-  description:
-    "Tech lead at IBM, building AI platforms for the public sector. Full-stack software engineer working in Python, TypeScript, Next.js and Kubernetes.",
-  keywords: [
-    "Tech Lead",
-    "Software Engineer",
-    "Full Stack Developer",
-    "Web Development",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Python",
-  ],
-  authors: [{ name: "Ranj Sidhu" }],
+  description: SITE_DESCRIPTION,
+  authors: [{ name: "Ranj Sidhu", url: SITE_URL }],
   creator: "Ranj Sidhu",
   publisher: "Ranj Sidhu",
+  manifest: "/manifest.json",
   robots: {
     index: true,
     follow: true,
@@ -49,49 +40,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  openGraph: {
-    title: "Ranj Sidhu | Tech Lead",
-    description:
-      "Tech lead at IBM, building AI platforms for the public sector. Full-stack software engineer working in Python, TypeScript, Next.js and Kubernetes.",
-    url: "https://ranjsidhu.dev",
-    siteName: "Ranj Sidhu",
-    images: [
-      {
-        url: "/og.png",
-        width: 1200,
-        height: 630,
-        alt: "Ranj Sidhu — Portfolio",
-      },
-    ],
-    locale: "en_UK",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Ranj Sidhu | Tech Lead",
-    description:
-      "Tech lead at IBM, building AI platforms for the public sector. Full-stack software engineer working in Python, TypeScript, Next.js and Kubernetes.",
-    images: ["/og.png"],
-    creator: "@ranjsidhu",
-  },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Ranj Sidhu",
-  url: "https://ranjsidhu.dev",
-  jobTitle: "Tech Lead",
-  alumniOf: { "@type": "CollegeOrUniversity", name: "University of Exeter" },
-  worksFor: { "@type": "Organization", name: "IBM" },
-  description:
-    "Tech lead at IBM, building AI platforms for the public sector. Full-stack software engineer working in Python, TypeScript, Next.js and Kubernetes.",
-  sameAs: [
-    "https://github.com/ranjsidhu",
-    "https://linkedin.com/in/ranjsidhu",
-    "https://twitter.com/ranjsidhu",
-  ],
-};
+export const viewport: Viewport = { themeColor: "#07090b" };
 
 export default function RootLayout({
   children,
@@ -99,21 +50,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable}`}>
-      <head>
-        <link rel="manifest" href="/manifest.json" />
-        <link
-          rel="alternate"
-          type="application/rss+xml"
-          title="RSS Feed for Ranj Sidhu"
-          href="/feed.xml"
-        />
-        <meta name="theme-color" content="#07090b" />
-        <Script id="json-ld" type="application/ld+json">
-          {JSON.stringify(jsonLd)}
-        </Script>
-      </head>
+    <html lang="en-GB" className={`${display.variable} ${text.variable}`}>
       <body>
+        <JsonLd data={siteJsonLd} />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

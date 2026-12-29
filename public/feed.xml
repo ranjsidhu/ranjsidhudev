@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Ranj Sidhu - Software Engineer</title>
+    <title>Ranj Sidhu, Tech Lead and Software Engineer</title>
     <link>https://ranjsidhu.dev</link>
-    <description>Software Engineer specializing in bespoke web solutions and full-stack development</description>
-    <language>en-uk</language>
+    <description>Projects by Ranj Sidhu, tech lead at IBM and full-stack software engineer</description>
+    <language>en-gb</language>
     <lastBuildDate>Wed, 28 May 2025 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://ranjsidhu.dev/feed.xml" rel="self" type="application/rss+xml" />
     <item>

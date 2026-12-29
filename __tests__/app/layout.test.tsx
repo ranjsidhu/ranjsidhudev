@@ -1,9 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import RootLayout, { metadata } from "@/app/layout";
+import RootLayout, { metadata, viewport } from "@/app/layout";
 
 jest.mock("@/components", () => ({
   Header: () => <header data-testid="header" />,
   Footer: () => <footer data-testid="footer" />,
+  JsonLd: jest.requireActual("@/components/JsonLd").default,
 }));
 
 jest.mock("react-hot-toast", () => ({
@@ -17,15 +18,6 @@ jest.mock("next/font/google", () => ({
   IBM_Plex_Mono: () => ({ variable: "font-text" }),
 }));
 
-const mockScript = jest.fn();
-jest.mock("next/script", () => ({
-  __esModule: true,
-  default: (props: { id: string; type: string; children: string }) => {
-    mockScript(props);
-    return <script id={props.id} type={props.type} />;
-  },
-}));
-
 const renderLayout = () =>
   renderToStaticMarkup(
     <RootLayout>
@@ -34,18 +26,8 @@ const renderLayout = () =>
   );
 
 describe("RootLayout", () => {
-  it("renders the document shell in English", () => {
-    const html = renderLayout();
-    expect(html).toMatch(/^<html lang="en"/);
-    expect(html).toContain('<meta name="theme-color" content="#07090b"/>');
-  });
-
-  it("links the web manifest and RSS feed", () => {
-    const html = renderLayout();
-    expect(html).toContain('<link rel="manifest" href="/manifest.json"/>');
-    expect(html).toContain(
-      '<link rel="alternate" type="application/rss+xml" title="RSS Feed for Ranj Sidhu" href="/feed.xml"/>',
-    );
+  it("renders the document shell in British English", () => {
+    expect(renderLayout()).toMatch(/^<html lang="en-GB"/);
   });
 
   it("offers a skip link to the main content", () => {
@@ -65,24 +47,20 @@ describe("RootLayout", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it("embeds Person structured data as JSON-LD", () => {
-    renderLayout();
-    const props = mockScript.mock.calls[0][0];
-    expect(props.id).toBe("json-ld");
-    expect(props.type).toBe("application/ld+json");
-
-    const data = JSON.parse(props.children);
-    expect(data).toMatchObject({
-      "@context": "https://schema.org",
+  it("puts the site and Person structured data in the HTML", () => {
+    const json = renderLayout().match(
+      /<script type="application\/ld\+json">(.*?)<\/script>/,
+    )?.[1];
+    const [site, person] = JSON.parse(json as string)["@graph"];
+    expect(site).toMatchObject({ "@type": "WebSite", name: "Ranj Sidhu" });
+    expect(person).toMatchObject({
       "@type": "Person",
       name: "Ranj Sidhu",
-      url: "https://ranjsidhu.dev",
       jobTitle: "Tech Lead",
       worksFor: { name: "IBM" },
     });
-    expect(data.sameAs).toEqual(
-      expect.arrayContaining(["https://github.com/ranjsidhu"]),
-    );
+    expect(site.publisher["@id"]).toBe(person["@id"]);
+    expect(person.sameAs).toContain("https://github.com/ranjsidhu");
   });
 });
 
@@ -90,7 +68,7 @@ describe("metadata", () => {
   it("sets the site URL and title template", () => {
     expect(metadata.metadataBase?.toString()).toBe("https://ranjsidhu.dev/");
     expect(metadata.title).toEqual({
-      default: "Ranj Sidhu",
+      default: "Ranj Sidhu | Tech Lead & Software Engineer",
       template: "%s | Ranj Sidhu",
     });
   });
@@ -99,14 +77,8 @@ describe("metadata", () => {
     expect(metadata.robots).toMatchObject({ index: true, follow: true });
   });
 
-  it("configures the social preview image", () => {
-    expect(metadata.openGraph).toMatchObject({
-      url: "https://ranjsidhu.dev",
-      images: [expect.objectContaining({ url: "/og.png" })],
-    });
-    expect(metadata.twitter).toMatchObject({
-      card: "summary_large_image",
-      images: ["/og.png"],
-    });
+  it("links the manifest and sets the theme colour", () => {
+    expect(metadata.manifest).toBe("/manifest.json");
+    expect(viewport.themeColor).toBe("#07090b");
   });
 });

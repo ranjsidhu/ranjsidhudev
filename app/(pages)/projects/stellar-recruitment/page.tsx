@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
 import { ProjectDetails } from "@/components";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Stellar Recruitment",
+export const metadata = pageMetadata({
+  path: "/projects/stellar-recruitment",
+  title: "Stellar Recruitment: Bespoke Recruitment System",
   description:
-    "A bespoke recruitment system crafted for the recruitment industry. Features streamlined hiring, candidate management, and custom workflows.",
-  openGraph: {
-    title: "Stellar Recruitment | Ranj Sidhu",
-    description:
-      "Custom recruitment platform with advanced candidate management, streamlined hiring processes, and tailored workflow solutions.",
-  },
-};
+    "How Ranj Sidhu designed and built a bespoke recruitment system in Next.js and PostgreSQL, with candidate management and admin and recruiter dashboards.",
+});
 
 export default function StellarRecruitmentPage() {
   return (

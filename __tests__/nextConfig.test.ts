@@ -87,6 +87,19 @@ describe("next.config security headers", () => {
     expect(csp["connect-src"]).toContain("https://www.google.com/recaptcha/");
   });
 
+  it("allows Cloudflare Web Analytics", async () => {
+    const { routes } = await loadHeaders("production");
+    const csp = directives(
+      headerMap(routes?.[0].headers as Header[])["Content-Security-Policy"],
+    );
+
+    expect(csp["script-src"]).toContain(
+      "https://static.cloudflareinsights.com",
+    );
+    // It reports to /cdn-cgi/rum on this domain.
+    expect(csp["connect-src"]).toContain("'self'");
+  });
+
   it("relaxes the CSP for the development server", async () => {
     const { routes } = await loadHeaders("development");
     const csp = directives(
