@@ -1,22 +1,21 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { JsonLd } from "@/components";
+import { pageMetadata, profileJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About",
+export const metadata = pageMetadata({
+  path: "/about",
+  title: "About Ranj Sidhu, Tech Lead at IBM",
   description:
-    "Ranj Sidhu joined IBM as a degree apprentice in 2022 and is now a tech lead on public sector AI projects.",
-  openGraph: {
-    title: "About | Ranj Sidhu",
-    description:
-      "From degree apprentice to tech lead: Ranj Sidhu's background and approach to building software.",
-  },
-};
+    "Ranj Sidhu joined IBM as a degree apprentice in 2022, graduated from the University of Exeter with a first, and is now a tech lead on public sector AI projects.",
+  absolute: true,
+});
 
 export default function AboutPage() {
   return (
     <div className="about">
-      <h1>I&apos;m Ranj, a tech lead at IBM</h1>
+      <JsonLd data={profileJsonLd} />
+      <h1>I&apos;m Ranj Sidhu, a tech lead at IBM</h1>
       <div className="about-body">
         <div className="about-logo">
           {" "}
@@ -45,6 +44,23 @@ export default function AboutPage() {
             I&apos;ve spent most of my time building: interfaces, Python
             microservices, deployment and machine learning pipelines. Now I also
             lead, across development, QA, DevOps and data science.
+          </p>
+          <h2>What I build with</h2>
+          <p>
+            Mostly Python and TypeScript: FastAPI and Flask on the back end,
+            Next.js on the front, PostgreSQL underneath, and Kubernetes and
+            Terraform to run it all on AWS and Azure.
+          </p>
+          <p>
+            Outside IBM, I&apos;ve designed and built{" "}
+            <Link href="/projects/stellar-recruitment">
+              a recruitment system for Stellar Recruitment
+            </Link>{" "}
+            and{" "}
+            <Link href="/projects/tutoring-to-success">
+              a website for Tutoring To Success
+            </Link>
+            .
           </p>
           <h2>How I like to work</h2>
           <p>

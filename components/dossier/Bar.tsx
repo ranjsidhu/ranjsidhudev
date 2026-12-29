@@ -118,6 +118,7 @@ export default function Bar({ children, stuck, layers = 0, onOpen }: Props) {
           ref={bar}
           type="button"
           className="bar"
+          aria-label="Redacted. Pull off the bar."
           key={`bar-${left}`}
           style={{
             inset: `${(layers + 1 - left) * 9}% ${(layers + 1 - left) * 5}%`,
@@ -154,9 +155,7 @@ export default function Bar({ children, stuck, layers = 0, onOpen }: Props) {
             if (torn.current) torn.current = false;
             else pull();
           }}
-        >
-          <span className="sr-only">Redacted. Pull off the bar.</span>
-        </button>
+        />
       )}
       {stuck && (
         <span className="refusal" role="status" key={`refusal-${pulls}`}>
