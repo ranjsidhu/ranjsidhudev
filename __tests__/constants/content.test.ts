@@ -1,6 +1,7 @@
 import {
   AGENTS,
   CAREER,
+  IBM_PROJECTS,
   navLinks,
   OPERATIONS,
   PROJECTS,
@@ -47,6 +48,18 @@ describe("CAREER", () => {
 
   it("does not name the client", () => {
     expect(JSON.stringify(CAREER)).not.toMatch(/\bDWP\b|work and pensions/i);
+  });
+});
+
+describe("IBM_PROJECTS", () => {
+  it.each(IBM_PROJECTS)("$slug is about a real job", ({ job }) => {
+    expect(CAREER.map(({ id }) => id)).toContain(job);
+  });
+
+  it("does not name the client", () => {
+    expect(JSON.stringify(IBM_PROJECTS)).not.toMatch(
+      /\bDWP\b|work and pensions/i,
+    );
   });
 });
 

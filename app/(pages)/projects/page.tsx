@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CAREER, PROJECTS } from "@/constants";
+import { CAREER, IBM_PROJECTS, PROJECTS } from "@/constants";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -8,6 +8,12 @@ export const metadata = pageMetadata({
   description:
     "AI platforms for the public sector at IBM, and websites for clients, built by software engineer Ranj Sidhu.",
 });
+
+/** Its own page if it has one, or its file on the home page. */
+const ibmHref = (id: string) => {
+  const page = IBM_PROJECTS.find(({ job }) => job === id);
+  return page ? `/projects/${page.slug}` : `/#${id}`;
+};
 
 export default function ProjectsPage() {
   return (
@@ -19,7 +25,7 @@ export default function ProjectsPage() {
           {CAREER.filter(({ id }) => id !== "degree").map(
             ({ id, title, dates }) => (
               <li key={id}>
-                <Link href={`/#${id}`}>{title}</Link>
+                <Link href={ibmHref(id)}>{title}</Link>
                 <span>{dates}</span>
               </li>
             ),
