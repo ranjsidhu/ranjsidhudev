@@ -179,6 +179,10 @@
   display: inline-block;
   transform-origin: 0 50%;
 }
+
+.line-ruler::before {
+  content: attr(data-text);
+}
 .line-ruler {
   position: absolute;
   left: 0;

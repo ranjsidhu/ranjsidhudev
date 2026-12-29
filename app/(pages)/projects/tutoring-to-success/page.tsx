@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
 import { ProjectDetails } from "@/components";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Tutoring To Success",
+export const metadata = pageMetadata({
+  path: "/projects/tutoring-to-success",
+  title: "Tutoring To Success: Tutoring Agency Website",
   description:
-    "A custom website for a local tutoring agency, designed to build trust, showcase success stories, and make it easy for families to connect.",
-  openGraph: {
-    title: "Tutoring To Success | Ranj Sidhu",
-    description:
-      "Professional tutoring website featuring success stories, easy booking system, and engaging content for families seeking educational support.",
-  },
-};
+    "How Ranj Sidhu designed and built a mobile-friendly Next.js website for a local tutoring agency, to showcase its services and help families get in touch.",
+});
 
 export default function TutoringToSuccessPage() {
   return (

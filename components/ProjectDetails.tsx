@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { PROJECTS } from "@/constants";
+import { projectJsonLd } from "@/lib/seo";
 import type { ProjectDetailsProps } from "@/types";
+import JsonLd from "./JsonLd";
 
 export default function ProjectDetails({
   slug,
@@ -15,6 +17,7 @@ export default function ProjectDetails({
 
   return (
     <article className="case" data-project={slug}>
+      <JsonLd data={projectJsonLd(slug, project.title)} />
       <header>
         <h1>{project.title}</h1>
         <p>{tagline}</p>

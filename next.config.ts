@@ -5,11 +5,13 @@ const isDev = process.env.NODE_ENV === "development";
 // Next.js injects inline bootstrap scripts and the site uses inline styles,
 // so 'unsafe-inline' is required for script-src and style-src without a
 // nonce-based (fully dynamic) setup. reCAPTCHA origins are path-scoped per
-// Google's CSP guidance. The frame-src project origins are for project
-// preview iframes.
+// Google's CSP guidance. Cloudflare adds its Web Analytics script to the pages
+// as it proxies them, sometimes from a versioned path, so its whole host is
+// allowed. It reports back to /cdn-cgi/rum on this domain. The frame-src project
+// origins are for project preview iframes.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://static.cloudflareinsights.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://www.gstatic.com/recaptcha/",
   "font-src 'self'",

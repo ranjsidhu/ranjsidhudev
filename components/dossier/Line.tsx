@@ -50,9 +50,13 @@ export default function Line({
         {children}
       </span>
       {as && (
-        <span className="line-ruler" ref={ruler} aria-hidden="true">
-          {as}
-        </span>
+        // Drawn by CSS, so the page's text doesn't say everything twice.
+        <span
+          className="line-ruler"
+          ref={ruler}
+          aria-hidden="true"
+          data-text={as}
+        />
       )}
     </span>
   );

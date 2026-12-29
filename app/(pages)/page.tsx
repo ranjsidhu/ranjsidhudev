@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Dossier } from "@/components";
 import { PROJECTS } from "@/constants";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({ path: "/" });
 
 export default function Home() {
   return (
