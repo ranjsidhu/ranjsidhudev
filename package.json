@@ -16,7 +16,7 @@
     "minimatch": "11.0.10"
   },
   "dependencies": {
-    "@aws-sdk/client-sesv2": "3.1194.0",
+    "@aws-sdk/client-sesv2": "3.1197.0",
     "@tailwindcss/postcss": "4.3.5",
     "@vercel/oidc-aws-credentials-provider": "4.0.8",
     "lucide-react": "1.96.0",
