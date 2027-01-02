@@ -31,7 +31,7 @@
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@j178/prek": "0.6.1",
